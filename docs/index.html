@@ -635,8 +635,9 @@
 
 <div class="main" style="grid-column: 1 / -1; height: calc(100vh - 56px);">
   <div class="canvas-wrap">
-    <div class="canvas-header">
+    <div class="canvas-header" style="justify-content: space-between;">
       <div class="canvas-title">Static Workspace</div>
+      <button class="btn-ghost" onclick="clearGallery()" style="padding: 4px 10px; font-size: 0.7rem; border-color: var(--c-border); color: var(--c-muted);">Clear History</button>
     </div>
     
     <div class="preview-box" id="preview-box">
@@ -759,6 +760,16 @@ function showImage(url) {
 
 renderGallery();
 if (history.length > 0) showImage(history[0].url);
+
+function clearGallery() {
+  if (confirm('Are you sure you want to clear your local history?')) {
+    history = [];
+    localStorage.removeItem('ai_gallery');
+    renderGallery();
+    mainPreview.style.display = 'none';
+    emptyState.style.display = 'flex';
+  }
+}
 
 // Generate
 generateBtn.addEventListener('click', async () => {
