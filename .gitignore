@@ -1,0 +1,11 @@
+# Environment & Secrets
+.env
+data/*.sqlite
+data/sessions/
+data/cache/
+
+# Composer dependencies
+vendor/
+
+# MacOS
+.DS_Store
