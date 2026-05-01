@@ -787,7 +787,12 @@ generateBtn.addEventListener('click', async () => {
   
   try {
     if (model.startsWith('pollinations_')) {
-      const pModel = model.replace('pollinations_', '');
+      let pModel = 'flux';
+      if (model === 'pollinations_turbo') pModel = 'turbo';
+      else if (model === 'pollinations_realism') pModel = 'flux-realism';
+      else if (model === 'pollinations_anime') pModel = 'flux-anime';
+      else if (model === 'pollinations_3d') pModel = 'flux-3d';
+      
       const seed = Math.floor(Math.random() * 1000000);
       imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${h}&model=${pModel}&nologo=true&seed=${seed}`;
       
@@ -795,7 +800,7 @@ generateBtn.addEventListener('click', async () => {
       await new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = resolve;
-        img.onerror = reject;
+        img.onerror = () => reject(new Error("Failed to load image from Pollinations. The service might be busy."));
         img.src = imageUrl;
       });
       
