@@ -98,6 +98,13 @@ define('AI_PROVIDERS', [
     'Together AI'          => 'together_ai',
     'Prodia API'           => 'prodia_ai',
     'Canva AI'             => 'canva_ai',
+    'Robohash'             => 'robohash',
+    'Lorem Picsum'         => 'lorem_picsum',
+    'Lorem Flickr'         => 'lorem_flickr',
+    'Placebear'            => 'placebear',
+    'Placebeard'           => 'placebeard',
+    'DummyImage'           => 'dummyimage',
+    'PlaceDog'             => 'placedog',
 ]);
 
 // Providers that do not require any API Key
@@ -107,6 +114,13 @@ define('FREE_PROVIDERS', [
     'pollinations_realism',
     'pollinations_anime',
     'pollinations_3d',
+    'robohash',
+    'lorem_picsum',
+    'lorem_flickr',
+    'placebear',
+    'placebeard',
+    'dummyimage',
+    'placedog',
 ]);
 
 // Aspect ratio presets [label => [w, h]]
