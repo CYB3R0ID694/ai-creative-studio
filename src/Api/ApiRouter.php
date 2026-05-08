@@ -40,6 +40,27 @@ class ApiRouter
             if (str_starts_with($provider, 'pollinations_')) {
                 return $this->callPollinations($params);
             }
+            if ($provider === 'robohash') {
+                return $this->callRobohash($params);
+            }
+            if ($provider === 'lorem_picsum') {
+                return $this->callLoremPicsum($params);
+            }
+            if ($provider === 'lorem_flickr') {
+                return $this->callLoremFlickr($params);
+            }
+            if ($provider === 'placebear') {
+                return $this->callPlacebear($params);
+            }
+            if ($provider === 'placebeard') {
+                return $this->callPlacebeard($params);
+            }
+            if ($provider === 'dummyimage') {
+                return $this->callDummyImage($params);
+            }
+            if ($provider === 'placedog') {
+                return $this->callPlaceDog($params);
+            }
         }
 
         $key = $this->vault->getKey($this->userId, $provider);
@@ -266,6 +287,158 @@ class ApiRouter
         }
         
         return ['error' => "Pollinations returned an error or invalid image. Code: $code"];
+    }
+
+    private function callRobohash(array $p): array
+    {
+        $prompt = urlencode($p['prompt'] ?? 'random');
+        $set = 'set1'; // default robot
+        $promptLower = strtolower($p['prompt'] ?? '');
+        if (str_contains($promptLower, 'cat')) {
+            $set = 'set4';
+        } elseif (str_contains($promptLower, 'monster')) {
+            $set = 'set2';
+        } elseif (str_contains($promptLower, 'human') || str_contains($promptLower, 'face')) {
+            $set = 'set5';
+        }
+
+        $url = "https://robohash.org/{$prompt}?set={$set}";
+
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        $raw = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        if ($code == 200 && str_starts_with($raw, "\x89PNG")) {
+            return ['b64' => base64_encode($raw), 'mime' => 'image/png'];
+        }
+
+        return ['error' => "Robohash returned an error or invalid image. Code: $code"];
+    }
+
+    private function callLoremPicsum(array $p): array
+    {
+        $prompt = urlencode($p['prompt'] ?? 'random');
+        $w = (int)$p['width'];
+        $h = (int)$p['height'];
+
+        $url = "https://picsum.photos/seed/{$prompt}/{$w}/{$h}";
+
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        $raw = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        if ($code == 200 && (str_starts_with($raw, "\xFF\xD8") || str_starts_with($raw, "\x89PNG"))) {
+            return ['b64' => base64_encode($raw), 'mime' => 'image/jpeg'];
+        }
+
+        return ['error' => "Lorem Picsum returned an error or invalid image. Code: $code"];
+    }
+
+    private function callLoremFlickr(array $p): array
+    {
+        $w = (int)$p['width'];
+        $h = (int)$p['height'];
+
+        // LoremFlickr takes comma separated keywords
+        $keywords = urlencode(implode(',', explode(' ', trim($p['prompt'] ?? 'random'))));
+        $url = "https://loremflickr.com/{$w}/{$h}/{$keywords}";
+
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        $raw = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        if ($code == 200 && (str_starts_with($raw, "\xFF\xD8") || str_starts_with($raw, "\x89PNG"))) {
+            return ['b64' => base64_encode($raw), 'mime' => 'image/jpeg'];
+        }
+
+        return ['error' => "Lorem Flickr returned an error or invalid image. Code: $code"];
+    }
+
+    private function callPlacebear(array $p): array
+    {
+        $w = (int)$p['width'];
+        $h = (int)$p['height'];
+
+        $url = "https://placebear.com/{$w}/{$h}";
+
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        $raw = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        if ($code == 200 && (str_starts_with($raw, "\xFF\xD8") || str_starts_with($raw, "\x89PNG"))) {
+            return ['b64' => base64_encode($raw), 'mime' => 'image/jpeg'];
+        }
+
+        return ['error' => "Placebear returned an error or invalid image. Code: $code"];
+    }
+
+    private function callPlacebeard(array $p): array
+    {
+        $w = (int)$p['width'];
+        $h = (int)$p['height'];
+
+        $url = "https://placebeard.it/{$w}/{$h}";
+
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        $raw = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        if ($code == 200 && (str_starts_with($raw, "\xFF\xD8") || str_starts_with($raw, "\x89PNG"))) {
+            return ['b64' => base64_encode($raw), 'mime' => 'image/jpeg'];
+        }
+
+        return ['error' => "Placebeard returned an error or invalid image. Code: $code"];
+    }
+
+    private function callDummyImage(array $p): array
+    {
+        $w = (int)$p['width'];
+        $h = (int)$p['height'];
+        $prompt = urlencode($p['prompt'] ?? 'Placeholder');
+
+        $url = "https://dummyimage.com/{$w}x{$h}/000/fff.png?text={$prompt}";
+
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        $raw = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        if ($code == 200 && str_starts_with($raw, "\x89PNG")) {
+            return ['b64' => base64_encode($raw), 'mime' => 'image/png'];
+        }
+
+        return ['error' => "DummyImage returned an error or invalid image. Code: $code"];
+    }
+
+    private function callPlaceDog(array $p): array
+    {
+        $w = (int)$p['width'];
+        $h = (int)$p['height'];
+
+        $url = "https://placedog.net/{$w}/{$h}?random";
+
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        $raw = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        if ($code == 200 && (str_starts_with($raw, "\xFF\xD8") || str_starts_with($raw, "\x89PNG"))) {
+            return ['b64' => base64_encode($raw), 'mime' => 'image/jpeg'];
+        }
+
+        return ['error' => "PlaceDog returned an error or invalid image. Code: $code"];
     }
 
     private function callTogetherAi(string $key, array $p): array
